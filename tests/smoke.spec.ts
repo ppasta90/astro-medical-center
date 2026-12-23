@@ -124,10 +124,10 @@ test("i contatti specialista mostrano solo i canali disponibili", async ({
   const romaniCard = page
     .locator("[data-doctor-card]")
     .filter({ hasText: "Alessia Romani" });
-  await expect(romaniCard.locator('a[href="tel:+393313521633"]')).toBeVisible();
+  await expect(romaniCard.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(
     romaniCard.locator('a[href="mailto:dr.alessiaromani@gmail.com"]'),
-  ).toHaveCount(0);
+  ).toBeVisible();
   await expect(
     romaniCard.locator('a[href*="doctolib.it/endocrinologo"]'),
   ).toBeVisible();
@@ -152,10 +152,10 @@ test("i contatti specialista mostrano solo i canali disponibili", async ({
   ).toHaveCount(0);
 
   await page.goto("/romani-endocrinologa");
-  await expect(page.locator('a[href="tel:+393313521633"]')).toBeVisible();
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(
     page.locator('a[href="mailto:dr.alessiaromani@gmail.com"]'),
-  ).toHaveCount(0);
+  ).toBeVisible();
 
   const physicianSchemas = JSON.parse(
     await page.locator('script[type="application/ld+json"]').textContent(),
@@ -163,8 +163,8 @@ test("i contatti specialista mostrano solo i canali disponibili", async ({
   const physician = physicianSchemas.find(
     (schema: { "@type": string }) => schema["@type"] === "Physician",
   );
-  expect(physician.telephone).toBe("+393313521633");
-  expect(physician.email).toBeUndefined();
+  expect(physician.telephone).toBeUndefined();
+  expect(physician.email).toBe("dr.alessiaromani@gmail.com");
 
   await page.goto("/bortot-urologa");
   await expect(
